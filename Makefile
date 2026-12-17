@@ -60,7 +60,7 @@ tools: .tools .tools/docker-compose .tools/gocover-cobertura .tools/golangci-lin
 	export GOBIN=$(shell pwd)/.tools; go install github.com/boumenot/gocover-cobertura@v1.4.0
 
 .tools/golangci-lint:
-	export GOBIN=$(shell pwd)/.tools; go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.5.0
+	export GOBIN=$(shell pwd)/.tools; go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 .tools/jq: JQ_VERSION = 1.8.1
 .tools/jq: JQ_PLATFORM = $(patsubst darwin,osx-amd,$(shell uname -s | tr A-Z a-z))

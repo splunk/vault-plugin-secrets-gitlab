@@ -48,7 +48,7 @@ func newGitlabAccEnv(t *testing.T) (*logical.Request, logical.Backend) {
 
 	backend, storage := getTestBackend(t, false)
 
-	conf := map[string]interface{}{
+	conf := map[string]any{
 		"base_url": envOrDefault("GITLAB_URL", "http://localhost"),
 		"token":    envOrDefault("GITLAB_TOKEN", "BogusToken"),
 	}

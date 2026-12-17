@@ -27,7 +27,7 @@ import (
 // Schema for the role, this will map the fields coming in from the
 // vault request field map.
 var roleSchema = map[string]*framework.FieldSchema{
-	"role_name": {
+	fieldRoleName: {
 		Type:        framework.TypeString,
 		Description: "Role name",
 	},
@@ -35,11 +35,11 @@ var roleSchema = map[string]*framework.FieldSchema{
 		Type:        framework.TypeInt,
 		Description: "Project ID to create a project access token for",
 	},
-	"name": {
+	fieldName: {
 		Type:        framework.TypeString,
 		Description: "The name of the project access token",
 	},
-	"scopes": {
+	fieldScopes: {
 		Type:        framework.TypeCommaStringSlice,
 		Description: "List of scopes",
 	},
@@ -48,27 +48,27 @@ var roleSchema = map[string]*framework.FieldSchema{
 		Description: "The TTL of the token",
 		Default:     24 * 3600, // 24 hours, until it hits midnight UTC
 	},
-	"access_level": {
+	fieldAccessLevel: {
 		Type:        framework.TypeInt,
 		Description: "access level of project access token",
 	},
 }
 
-func roleDetail(role *RoleStorageEntry) map[string]interface{} {
-	return map[string]interface{}{
-		"role_name":    role.RoleName,
-		"id":           role.BaseTokenStorage.ID,
-		"name":         role.BaseTokenStorage.Name,
-		"scopes":       role.BaseTokenStorage.Scopes,
-		"access_level": role.BaseTokenStorage.AccessLevel,
-		"token_ttl":    int64(role.TokenTTL / time.Second),
+func roleDetail(role *RoleStorageEntry) map[string]any {
+	return map[string]any{
+		fieldRoleName:    role.RoleName,
+		"id":             role.BaseTokenStorage.ID,
+		fieldName:        role.BaseTokenStorage.Name,
+		fieldScopes:      role.BaseTokenStorage.Scopes,
+		fieldAccessLevel: role.BaseTokenStorage.AccessLevel,
+		"token_ttl":      int64(role.TokenTTL / time.Second),
 	}
 }
 
 func (b *GitlabBackend) pathRoleCreateUpdate(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
 	warnings := []string{}
 
-	roleName, ok := data.Get("role_name").(string)
+	roleName, ok := data.Get(fieldRoleName).(string)
 	if !ok {
 		return nil, errors.New("string type assertion failed for data field 'role_name'")
 	}
@@ -118,8 +118,8 @@ func (b *GitlabBackend) pathRoleCreateUpdate(ctx context.Context, req *logical.R
 		return logical.ErrorResponse(err.Error()), nil
 	}
 
-	b.Logger().Debug("successfully create role", "role_name", roleName, "id", role.BaseTokenStorage.ID,
-		"name", role.BaseTokenStorage.Name, "scopes", role.BaseTokenStorage.Scopes)
+	b.Logger().Debug("successfully create role", fieldRoleName, roleName, "id", role.BaseTokenStorage.ID,
+		fieldName, role.BaseTokenStorage.Name, fieldScopes, role.BaseTokenStorage.Scopes)
 
 	return &logical.Response{
 		Data:     roleDetail(role),
@@ -128,7 +128,7 @@ func (b *GitlabBackend) pathRoleCreateUpdate(ctx context.Context, req *logical.R
 }
 
 func (b *GitlabBackend) pathRoleRead(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
-	roleName, ok := data.Get("role_name").(string)
+	roleName, ok := data.Get(fieldRoleName).(string)
 	if !ok {
 		return nil, errors.New("string type assertion failed for data field 'role_name'")
 	}
@@ -148,7 +148,7 @@ func (b *GitlabBackend) pathRoleRead(ctx context.Context, req *logical.Request, 
 }
 
 func (b *GitlabBackend) pathRoleDelete(ctx context.Context, req *logical.Request, data *framework.FieldData) (*logical.Response, error) {
-	roleName, ok := data.Get("role_name").(string)
+	roleName, ok := data.Get(fieldRoleName).(string)
 	if !ok {
 		return nil, errors.New("string type assertion failed for data field 'role_name'")
 	}
@@ -177,7 +177,7 @@ func (b *GitlabBackend) pathRoleDelete(ctx context.Context, req *logical.Request
 		return logical.ErrorResponse("Unable to remove role " + roleName), err
 	}
 
-	b.Logger().Debug("successfully deleted role", "role_name", roleName)
+	b.Logger().Debug("successfully deleted role", fieldRoleName, roleName)
 
 	return nil, nil
 }
@@ -211,9 +211,9 @@ func (b *GitlabBackend) pathRoleExistenceCheck(fieldName string) framework.Exist
 func pathRole(b *GitlabBackend) []*framework.Path {
 	paths := []*framework.Path{
 		{
-			Pattern:        fmt.Sprintf("%s/%s", pathPatternRoles, framework.GenericNameRegex("role_name")),
+			Pattern:        fmt.Sprintf("%s/%s", pathPatternRoles, framework.GenericNameRegex(fieldRoleName)),
 			Fields:         roleSchema,
-			ExistenceCheck: b.pathRoleExistenceCheck("role_name"),
+			ExistenceCheck: b.pathRoleExistenceCheck(fieldRoleName),
 			Operations: map[logical.Operation]framework.OperationHandler{
 				logical.CreateOperation: &framework.PathOperation{
 					Callback: b.pathRoleCreateUpdate,
@@ -263,11 +263,11 @@ and scopes for the generated project access token.
 var roleExamples = []framework.RequestExample{
 	{
 		Description: "Create/update a role",
-		Data: map[string]interface{}{
-			"role_name": "MyProject1ReadRole",
-			"id":        1,
-			"name":      "MyProjectAccessToken",
-			"scopes":    []string{"read_api", "read_repository"},
+		Data: map[string]any{
+			fieldRoleName: "MyProject1ReadRole",
+			"id":          1,
+			fieldName:     "MyProjectAccessToken",
+			fieldScopes:   []string{scopeReadAPI, scopeReadRepository},
 		},
 	},
 }

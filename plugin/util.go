@@ -27,9 +27,9 @@ func validateScopes(scopes []string) error {
 
 	for _, scope := range scopes {
 		switch scope {
-		case "api", "read_api",
+		case "api", scopeReadAPI,
 			"read_registry", "write_registry",
-			"read_repository", "write_repository":
+			scopeReadRepository, "write_repository":
 			continue
 		default:
 			err = multierror.Append(err, fmt.Errorf("scope '%s' is not allowed", scope))
