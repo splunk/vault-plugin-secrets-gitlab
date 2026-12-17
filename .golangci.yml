@@ -27,6 +27,7 @@ linters:
     - nilerr
     - mnd
     - exhaustruct
+    - exhaustruct_v5
     - err113
     - paralleltest
   exclusions:

@@ -37,21 +37,21 @@ func LT24HourTTLWarning(s string) string {
 // Schema for the configuring Gitlab token plugin, this will map the fields coming in from the
 // vault request field map.
 var configSchema = map[string]*framework.FieldSchema{
-	"base_url": {
+	fieldBaseURL: {
 		Type:        framework.TypeString,
 		Description: `gitlab base url`,
 		Default:     "https://gitlab.com",
 	},
-	"token": {
+	pathPatternToken: {
 		Type:        framework.TypeString,
 		Description: `gitlab token that has permissions to generate project access tokens`,
 	},
-	"max_ttl": {
+	fieldMaxTTL: {
 		Type:        framework.TypeDurationSecond,
 		Description: `Maximum lifetime a generated token will be valid for. If <= 0, will use system default(0, never expire)`,
 		Default:     0,
 	},
-	"allow_owner_level": {
+	fieldAllowOwnerLevel: {
 		Type:        framework.TypeBool,
 		Description: "allow to create roles with owner level access",
 		Required:    false,
@@ -59,11 +59,11 @@ var configSchema = map[string]*framework.FieldSchema{
 	},
 }
 
-func configDetail(config *ConfigStorageEntry) map[string]interface{} {
-	return map[string]interface{}{
-		"base_url":          config.BaseURL,
-		"max_ttl":           int64(config.MaxTTL / time.Second),
-		"allow_owner_level": config.AllowOwnerLevel,
+func configDetail(config *ConfigStorageEntry) map[string]any {
+	return map[string]any{
+		fieldBaseURL:         config.BaseURL,
+		fieldMaxTTL:          int64(config.MaxTTL / time.Second),
+		fieldAllowOwnerLevel: config.AllowOwnerLevel,
 	}
 }
 
@@ -95,7 +95,7 @@ func (b *GitlabBackend) pathConfigWrite(ctx context.Context, req *logical.Reques
 		config = &ConfigStorageEntry{}
 	}
 
-	baseURL, ok := data.GetOk("base_url")
+	baseURL, ok := data.GetOk(fieldBaseURL)
 	if ok {
 		var valid bool
 
@@ -104,20 +104,20 @@ func (b *GitlabBackend) pathConfigWrite(ctx context.Context, req *logical.Reques
 			return nil, errors.New("string type assertion failed for data field 'base_url'")
 		}
 	} else if config.BaseURL == "" {
-		config.BaseURL, ok = configSchema["base_url"].Default.(string)
+		config.BaseURL, ok = configSchema[fieldBaseURL].Default.(string)
 		if !ok {
 			return nil, errors.New("string type assertion failed for data field 'base_url'")
 		}
 	}
 
-	if token, ok := data.GetOk("token"); ok {
+	if token, ok := data.GetOk(pathPatternToken); ok {
 		config.Token, ok = token.(string)
 		if !ok {
 			return nil, errors.New("string type assertion failed for data field 'token'")
 		}
 	}
 
-	maxTTLRaw, ok := data.GetOk("max_ttl")
+	maxTTLRaw, ok := data.GetOk(fieldMaxTTL)
 	if ok {
 		maxTTL, valid := maxTTLRaw.(int)
 		if !valid {
@@ -127,17 +127,17 @@ func (b *GitlabBackend) pathConfigWrite(ctx context.Context, req *logical.Reques
 		// Until Gitlab implements granular token expiry.
 		// bounce anything less than 24 hours
 		if maxTTL > 0 && maxTTL < (24*3600) {
-			warnings = append(warnings, LT24HourTTLWarning("max_ttl"))
+			warnings = append(warnings, LT24HourTTLWarning(fieldMaxTTL))
 		} else if maxTTL > 0 {
 			config.MaxTTL = time.Duration(maxTTL) * time.Second
 		}
 	}
 
 	if config.MaxTTL == 0 {
-		warnings = append(warnings, NoTTLWarning("max_ttl"))
+		warnings = append(warnings, NoTTLWarning(fieldMaxTTL))
 	}
 
-	allowOwnerLevel, ok := data.GetOk("allow_owner_level")
+	allowOwnerLevel, ok := data.GetOk(fieldAllowOwnerLevel)
 	if ok {
 		var valid bool
 
@@ -207,11 +207,11 @@ for the backend in general.
 var configExamples = []framework.RequestExample{
 	{
 		Description: "Create/update backend configuration",
-		Data: map[string]interface{}{
-			"base_url":          "https://my.gitlab.com",
-			"token":             "MyPersonalAccessToken",
-			"max_ttl":           "168h",
-			"allow_owner_level": true,
+		Data: map[string]any{
+			fieldBaseURL:         "https://my.gitlab.com",
+			pathPatternToken:     "MyPersonalAccessToken",
+			fieldMaxTTL:          "168h",
+			fieldAllowOwnerLevel: true,
 		},
 	},
 }

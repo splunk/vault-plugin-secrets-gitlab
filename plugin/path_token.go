@@ -29,11 +29,11 @@ var accessTokenSchema = map[string]*framework.FieldSchema{
 		Type:        framework.TypeInt,
 		Description: "Project ID to create a project access token for",
 	},
-	"name": {
+	fieldName: {
 		Type:        framework.TypeString,
 		Description: "The name of the project access token",
 	},
-	"scopes": {
+	fieldScopes: {
 		Type:        framework.TypeCommaStringSlice,
 		Description: "List of scopes",
 	},
@@ -41,19 +41,19 @@ var accessTokenSchema = map[string]*framework.FieldSchema{
 		Type:        framework.TypeTime,
 		Description: "The token expires at midnight UTC on that date",
 	},
-	"access_level": {
+	fieldAccessLevel: {
 		Type:        framework.TypeInt,
 		Description: "access level of project access token",
 	},
 }
 
-func tokenDetails(pat *PAT) map[string]interface{} {
-	d := map[string]interface{}{
-		"token":        pat.Token,
-		"id":           pat.ID,
-		"name":         pat.Name,
-		"scopes":       pat.Scopes,
-		"access_level": pat.AccessLevel,
+func tokenDetails(pat *PAT) map[string]any {
+	d := map[string]any{
+		pathPatternToken: pat.Token,
+		"id":             pat.ID,
+		fieldName:        pat.Name,
+		fieldScopes:      pat.Scopes,
+		fieldAccessLevel: pat.AccessLevel,
 	}
 
 	if pat.ExpiresAt != nil {
@@ -87,7 +87,7 @@ func (b *GitlabBackend) pathTokenCreate(ctx context.Context, req *logical.Reques
 	}
 
 	b.Logger().Debug("generating access token", "id", tokenStorage.BaseTokenStorage.ID,
-		"name", tokenStorage.BaseTokenStorage.Name, "scopes", tokenStorage.BaseTokenStorage.Scopes)
+		fieldName, tokenStorage.BaseTokenStorage.Name, fieldScopes, tokenStorage.BaseTokenStorage.Scopes)
 
 	pat, err := gc.CreateProjectAccessToken(&tokenStorage.BaseTokenStorage, tokenStorage.ExpiresAt)
 	if err != nil {
@@ -142,10 +142,10 @@ will be used as a name field in Gitlab, and scopes for the generated project acc
 var tokenExamples = []framework.RequestExample{
 	{
 		Description: "Create a project access token",
-		Data: map[string]interface{}{
-			"id":     1,
-			"name":   "MyProjectAccessToken",
-			"scopes": []string{"read_api", "read_repository"},
+		Data: map[string]any{
+			"id":        1,
+			fieldName:   "MyProjectAccessToken",
+			fieldScopes: []string{scopeReadAPI, scopeReadRepository},
 		},
 	},
 }

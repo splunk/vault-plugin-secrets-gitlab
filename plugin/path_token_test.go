@@ -41,7 +41,7 @@ func TestAccToken(t *testing.T) {
 	t.Run("successfully create", func(t *testing.T) {
 		t.Parallel()
 
-		d := map[string]interface{}{
+		d := map[string]any{
 			"id":     ID,
 			"name":   "vault-test",
 			"scopes": []string{"read_api"},
@@ -60,7 +60,7 @@ func TestAccToken(t *testing.T) {
 		t.Parallel()
 
 		e := time.Now().Add(time.Hour * 24)
-		d := map[string]interface{}{
+		d := map[string]any{
 			"id":         ID,
 			"name":       "vault-test-expires",
 			"scopes":     []string{"read_api"},
@@ -80,7 +80,7 @@ func TestAccToken(t *testing.T) {
 		t.Parallel()
 
 		e := time.Now().Add(time.Hour * 24)
-		d := map[string]interface{}{
+		d := map[string]any{
 			"id":           ID,
 			"name":         "vault-test-access-level",
 			"scopes":       []string{"read_api"},
@@ -103,7 +103,7 @@ func TestAccToken(t *testing.T) {
 	t.Run("validation failure", func(t *testing.T) {
 		t.Parallel()
 
-		d := map[string]interface{}{
+		d := map[string]any{
 			"id": -1,
 		}
 		resp, err := testIssueToken(t, backend, req, d)
@@ -118,14 +118,14 @@ func TestAccToken(t *testing.T) {
 	t.Run("exceeding max token lifetime", func(t *testing.T) {
 		t.Parallel()
 
-		conf := map[string]interface{}{
+		conf := map[string]any{
 			"max_ttl": fmt.Sprintf("%dh", 7*24), // 7 days
 		}
 
 		testConfigUpdate(t, backend, req.Storage, conf)
 
 		e := time.Now().Add(time.Hour * 14 * 24)
-		d := map[string]interface{}{
+		d := map[string]any{
 			"id":         ID,
 			"name":       "vault-test-exceeding-lifetime",
 			"scopes":     []string{"read_api"},
@@ -138,7 +138,7 @@ func TestAccToken(t *testing.T) {
 }
 
 // Create the token given the parameters.
-func testIssueToken(t *testing.T, b logical.Backend, req *logical.Request, data map[string]interface{}) (*logical.Response, error) {
+func testIssueToken(t *testing.T, b logical.Backend, req *logical.Request, data map[string]any) (*logical.Response, error) {
 	t.Helper()
 
 	req.Operation = logical.CreateOperation

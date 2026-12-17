@@ -25,7 +25,7 @@ import (
 )
 
 var roleTokenSchema = map[string]*framework.FieldSchema{
-	"role_name": {
+	fieldRoleName: {
 		Type:        framework.TypeString,
 		Description: "Role name",
 	},
@@ -37,7 +37,7 @@ func (b *GitlabBackend) pathRoleTokenCreate(ctx context.Context, req *logical.Re
 		return logical.ErrorResponse("failed to obtain gitlab client - %s", err.Error()), nil
 	}
 
-	roleName, ok := data.Get("role_name").(string)
+	roleName, ok := data.Get(fieldRoleName).(string)
 	if !ok {
 		return nil, errors.New("string type assertion failed for data field 'role_name'")
 	}
@@ -49,7 +49,7 @@ func (b *GitlabBackend) pathRoleTokenCreate(ctx context.Context, req *logical.Re
 	}
 
 	expiresAt := time.Now().UTC().Add(role.TokenTTL)
-	b.Logger().Debug("generating access token for a role", "role_name", role.RoleName, "expires_at", expiresAt)
+	b.Logger().Debug("generating access token for a role", fieldRoleName, role.RoleName, "expires_at", expiresAt)
 
 	pat, err := gc.CreateProjectAccessToken(&role.BaseTokenStorage, &expiresAt)
 	if err != nil {
@@ -63,7 +63,7 @@ func (b *GitlabBackend) pathRoleTokenCreate(ctx context.Context, req *logical.Re
 func pathRoleToken(b *GitlabBackend) []*framework.Path {
 	paths := []*framework.Path{
 		{
-			Pattern:        fmt.Sprintf("%s/%s", pathPatternToken, framework.GenericNameRegex("role_name")),
+			Pattern:        fmt.Sprintf("%s/%s", pathPatternToken, framework.GenericNameRegex(fieldRoleName)),
 			Fields:         roleTokenSchema,
 			ExistenceCheck: b.pathTokenExistenceCheck(),
 			Operations: map[logical.Operation]framework.OperationHandler{
@@ -95,8 +95,8 @@ whose parameters are used to generate a project access token.
 var roleTokenExamples = []framework.RequestExample{
 	{
 		Description: "Create a project access token based on a predefined role",
-		Data: map[string]interface{}{
-			"role_name": "MyRole",
+		Data: map[string]any{
+			fieldRoleName: "MyRole",
 		},
 	},
 }

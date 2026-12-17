@@ -20,9 +20,18 @@ import gitlab "gitlab.com/gitlab-org/api/client-go"
 type PAT = gitlab.ProjectAccessToken
 
 const (
-	pathPatternConfig = "config"
-	pathPatternToken  = "token"
-	pathPatternRoles  = "roles"
+	pathPatternConfig    = "config"
+	pathPatternToken     = "token"
+	pathPatternRoles     = "roles"
+	fieldBaseURL         = "base_url"
+	fieldMaxTTL          = "max_ttl"
+	fieldAllowOwnerLevel = "allow_owner_level"
+	fieldRoleName        = "role_name"
+	fieldName            = "name"
+	fieldScopes          = "scopes"
+	fieldAccessLevel     = "access_level"
+	scopeReadAPI         = "read_api"
+	scopeReadRepository  = "read_repository"
 
 	//nolint:godot
 	// accessLevelGuest      = 10
